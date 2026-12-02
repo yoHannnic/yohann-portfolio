@@ -1,10 +1,38 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
-@import '@fontsource/syne';
+
+@font-face {
+  font-family: 'Montserrat Variable';
+  src: url('/fonts/montserrat-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 @custom-variant dark (&:is(.dark *));
+
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
 
 @utility scrollbar-hidden {
   scrollbar-width: none;
@@ -16,8 +44,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Geist Variable', sans-serif;
-  --font-syne: 'Syne', sans-serif;
+  --font-sans: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -61,6 +88,11 @@
 }
 
 :root {
+  --sec: #a476ff;
+  --white: #dfdfdf;
+  --white-icon: #f3f3f398;
+  --white-icon-tr: #f3f3f310;
+  --component-bg: #181818ee;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -98,24 +130,24 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.82 0.2 152);
-  --primary-foreground: oklch(0.16 0.04 152);
+  --background: #101010;
+  --foreground: #dfdfdf;
+  --card: #141414;
+  --card-foreground: #dfdfdf;
+  --popover: #141414;
+  --popover-foreground: #dfdfdf;
+  --primary: #a476ff;
+  --primary-foreground: #101010;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --muted: #1c1c1c;
+  --muted-foreground: #f3f3f398;
+  --accent: #1c1c1c;
+  --accent-foreground: #dfdfdf;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.82 0.2 152);
+  --border: #ffffff10;
+  --input: #ffffff18;
+  --ring: #a476ff;
   --chart-1: oklch(0.82 0.2 152);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -140,27 +172,22 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    color-scheme: dark;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: var(--font-sans);
+    font-family:
+      'Montserrat Variable',
+      -apple-system,
+      system-ui,
+      sans-serif;
     line-height: 1.6;
-    background-image:
-      radial-gradient(
-        ellipse 60% 40% at 15% 0%,
-        oklch(0.3 0.09 152 / 0.35),
-        transparent
-      ),
-      radial-gradient(
-        ellipse 50% 40% at 90% 100%,
-        oklch(0.24 0.05 250 / 0.3),
-        transparent
-      );
-    background-attachment: fixed;
-    transition:
-      background-color 200ms ease,
-      color 200ms ease;
+    background-color: #101010;
+    color: var(--white);
+    text-rendering: optimizeLegibility;
+    text-wrap: pretty;
   }
 
   h1,
@@ -168,13 +195,22 @@
   h3,
   h4,
   h5 {
-    font-family: var(--font-syne);
-    letter-spacing: -0.01em;
+    font-family:
+      'Montserrat Variable',
+      -apple-system,
+      system-ui,
+      sans-serif;
     text-wrap: balance;
   }
 
   ::selection {
-    @apply bg-primary text-primary-foreground;
+    background-color: var(--sec);
+    color: #101010;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
   }
 
   a:focus-visible {
@@ -199,6 +235,100 @@
     @apply bg-primary;
   }
 
+  .shiny-sec {
+    background: linear-gradient(135deg, #a476ff 25%, #eee5ff 50%, #a476ff 75%);
+    background-size: 400% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 3s linear infinite;
+  }
+
+  .shiny-white {
+    background: linear-gradient(
+      120deg,
+      #f3f3f3 20%,
+      #ffffff 45%,
+      #c4b5fd 70%,
+      #f3f3f3 100%
+    );
+    background-size: 400% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 4s linear infinite;
+  }
+
+  @keyframes shine {
+    0% {
+      background-position: 100% 50%;
+    }
+    30%,
+    70% {
+      background-position: 0% 50%;
+    }
+  }
+
+  @keyframes logo-scroll {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .animate-logo-scroll {
+    animation: logo-scroll 50s linear infinite;
+  }
+
+  #main-nav {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 50%;
+    z-index: 100;
+    width: 100%;
+    transform: translateX(-50%);
+    border: 1px solid #ffffff10;
+    border-radius: 1rem 1rem 0 0;
+    background-color: var(--component-bg);
+    backdrop-filter: blur(24px);
+    transition:
+      background-color 0.3s ease,
+      border-radius 0.3s ease,
+      border-color 0.3s ease,
+      width 0.35s ease;
+  }
+
+  @media (min-width: 768px) {
+    #main-nav {
+      top: 1.5rem;
+      bottom: auto;
+      width: 80%;
+      border-color: transparent;
+      border-radius: 0;
+      background-color: #101010;
+    }
+
+    #main-nav.scrolling {
+      border-color: #ffffff10;
+      border-radius: 9999px;
+      background-color: var(--component-bg);
+      box-shadow: 0 24px 60px -32px rgb(0 0 0 / 0.9);
+    }
+  }
+
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-top: 1rem;
+    }
+
+    body {
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -207,6 +337,12 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+
+    .shiny-sec,
+    .shiny-white,
+    .animate-logo-scroll {
+      animation: none !important;
     }
   }
 }

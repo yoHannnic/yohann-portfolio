@@ -42,12 +42,20 @@ export const Hero = () => {
             variants={fadeUp}
             className='mt-7 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg'
           >
-            Yohann Nicholo Matibag — frontend developer and UI/UX designer
-            creating fast, accessible experiences with React and TypeScript.
+            Yohann Nicholo Matibag — aspiring frontend developer and UI/UX
+            designer creating fast, accessible experiences with React and
+            TypeScript.
           </motion.p>
 
-          <motion.div variants={fadeUp} className='mt-8 flex flex-wrap gap-3'>
-            <Button size='lg' nativeButton={false} render={<a href='#projects' />}>
+          <motion.div
+            variants={fadeUp}
+            className='mt-8 flex flex-wrap gap-3'
+          >
+            <Button
+              size='lg'
+              nativeButton={false}
+              render={<a href='#projects' />}
+            >
               Explore my work
               <ArrowUpRight data-icon='inline-end' />
             </Button>
@@ -63,7 +71,10 @@ export const Hero = () => {
           </motion.div>
         </div>
 
-        <motion.div variants={fadeUp} className='relative mx-auto w-full max-w-sm md:mx-0'>
+        <motion.div
+          variants={fadeUp}
+          className='relative mx-auto w-full max-w-sm md:mx-0'
+        >
           <div className='absolute -inset-3 -z-10 rounded-[2rem] border border-primary/20' />
           <img
             src={profilePic}
@@ -73,7 +84,9 @@ export const Hero = () => {
             decoding='async'
           />
           <div className='absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-xl border border-white/10 bg-black/70 px-4 py-3 text-white backdrop-blur-md'>
-            <span className='text-xs font-medium'>Based in the Philippines</span>
+            <span className='text-xs font-medium'>
+              Based in Rosario, Batangas
+            </span>
             <MapPin className='size-4 text-primary' />
           </div>
         </motion.div>

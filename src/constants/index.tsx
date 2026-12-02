@@ -93,6 +93,7 @@ const projectsData: ProjectType[] = [
       'A modern weather application built with React, TypeScript, Vite, Tailwind CSS, and shadcn/ui. It integrates real-time conditions, geolocation, weather search, and multi-location forecasts through external weather APIs.',
     tags: ['React', 'TypeScript', 'shadcn/ui'],
     projectLink: 'https://atmos-weather-app-pi.vercel.app',
+    repoLink: 'https://github.com/yoHannnic/atmos-weather-app',
     screenshots: [
       {
         src: '/images/atmos/atmos-dashboard.webp',
@@ -120,7 +121,7 @@ const education: ExperienceType[] = [
     year: '2022 – 2026',
     title: 'Bachelor of Computer Science',
     institute: 'De La Salle Lipa',
-    desc: 'GWA: 2.93. Coursework includes Data Structures & Algorithms, Software Engineering, Operating Systems, Database Systems, Web & Mobile Development, and Human Computer Interaction.',
+    desc: 'Graduated 2026 with a GWA of 2.93. Coursework included Data Structures & Algorithms, Software Engineering, Operating Systems, Database Systems, Web & Mobile Development, and Human Computer Interaction.',
   },
   {
     year: 'November 2026',
@@ -163,6 +164,10 @@ const tools: ToolsType[] = [
     imgSrc: '/figma.svg',
   },
   {
+    label: 'HTML5',
+    imgSrc: '/html5.svg',
+  },
+  {
     label: 'CSS',
     imgSrc: '/css3.svg',
   },
@@ -173,6 +178,10 @@ const tools: ToolsType[] = [
   {
     label: 'React',
     imgSrc: '/react.svg',
+  },
+  {
+    label: 'TypeScript',
+    imgSrc: '/typescript.svg',
   },
   {
     label: 'JavaScript',
@@ -191,6 +200,10 @@ const tools: ToolsType[] = [
     imgSrc: '/mongodb.svg',
   },
   {
+    label: 'MySQL',
+    imgSrc: '/mysql.svg',
+  },
+  {
     label: 'Python',
     imgSrc: '/python.svg',
   },
@@ -201,6 +214,10 @@ const tools: ToolsType[] = [
   {
     label: 'C#',
     imgSrc: '/csharp.svg',
+  },
+  {
+    label: 'Git',
+    imgSrc: '/git.svg',
   },
 ];
 
@@ -233,6 +250,9 @@ const services: ServiceType[] = [
 ];
 
 const contactEmail = 'matibagyohannnicholo@gmail.com';
+const contactLocation = 'Rosario, Batangas, Philippines';
+const resumeUrl = '/yohann-matibag-resume.pdf';
+const siteUrl = 'https://yohann-portfolio-iota.vercel.app';
 
 export {
   socialLinks,
@@ -243,4 +263,7 @@ export {
   services,
   navLinks,
   contactEmail,
+  contactLocation,
+  resumeUrl,
+  siteUrl,
 };

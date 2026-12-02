@@ -15,6 +15,7 @@ const links = [
   { label: 'Work', href: '#projects' },
   { label: 'About', href: '#about' },
   { label: 'Resume', href: '#resume' },
+  { label: 'Contact', href: '#contact' },
 ];
 const sectionIds = links.map((link) => link.href);
 
@@ -40,9 +41,7 @@ export const Header = () => {
   }, []);
 
   return (
-    <header
-      className='fixed inset-x-0 top-3 z-50 px-3'
-    >
+    <header className='fixed inset-x-0 top-3 z-50 px-3'>
       <div
         className={cn(
           'mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border px-4 transition-[background-color,border-color,box-shadow] duration-300 sm:px-6',
@@ -59,7 +58,10 @@ export const Header = () => {
           Y<span className='text-primary'>.</span>NM
         </a>
 
-        <nav className='hidden h-full items-center gap-7 md:flex' aria-label='Primary navigation'>
+        <nav
+          className='hidden h-full items-center gap-7 md:flex'
+          aria-label='Primary navigation'
+        >
           {links.map((link) => (
             <a
               key={link.href}

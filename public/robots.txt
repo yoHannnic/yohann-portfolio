@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yohann-portfolio-iota.vercel.app/sitemap.xml

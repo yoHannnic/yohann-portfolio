@@ -23,7 +23,7 @@ export const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
       <div className='w-48'>
         <div className='flex items-center justify-between font-syne text-sm font-bold tracking-tight'>
           <span>
-            Y<span className='text-primary'>.</span>NM
+            Y<span className='text-primary'>/</span>NM
           </span>
           <span className='font-sans text-xs font-medium text-muted-foreground'>
             Portfolio

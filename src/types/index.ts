@@ -10,6 +10,7 @@ export type ProjectType = {
   description: string;
   tags: string[];
   projectLink?: string;
+  repoLink?: string;
   status?: string;
   image?: string;
   screenshots?: {

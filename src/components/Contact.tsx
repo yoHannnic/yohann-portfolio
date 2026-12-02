@@ -1,238 +1,302 @@
-/**
- * @copyright 2026 y.hann
- * @license Apache-2.0
- */
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Check, CheckCircle2, Copy, Mail, MapPin, Send } from 'lucide-react';
 
-/**
- * Node modules
- */
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { motion } from 'motion/react';
+import { contactEmail, contactLocation } from '@/constants';
 
-/**
- * Custom modules
- */
-import { fadeUp } from '@/lib/animations';
+type Status = 'idle' | 'sending' | 'sent' | 'error';
 
-/**
- * Components
- */
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import { SectionHeader } from '@/components/SectionHeader';
+const fieldClass =
+  'w-full rounded-lg border border-[var(--white-icon-tr)] bg-[#101010] px-4 py-3 text-sm text-[var(--white)] outline-none transition placeholder:text-[var(--white-icon)]/70 focus:border-[var(--sec)]/60 focus:ring-2 focus:ring-[var(--sec)]/30';
 
-/**
- * Constants
- */
-import { contactEmail, socialLinks } from '@/constants';
-
-/**
- * Assets
- */
-import { Mail, Send } from 'lucide-react';
-
-/**
- * Types
- */
-type ContactFormValues = {
-  name: string;
-  email: string;
-  message: string;
-};
+const formEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT as
+  string | undefined;
 
 export const Contact = () => {
-  const [status, setStatus] = useState<'idle' | 'sent' | 'unconfigured'>('idle');
+  const [status, setStatus] = useState<Status>('idle');
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<number | null>(null);
 
-  const form = useForm<ContactFormValues>({
-    defaultValues: {
-      name: '',
-      email: '',
-      message: '',
-    },
-  });
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
 
-  const { errors } = form.formState;
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(contactEmail);
+      setCopied(true);
 
-  const onSubmit = (values: ContactFormValues) => {
-    if (!contactEmail) {
-      setStatus('unconfigured');
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.assign(`mailto:${contactEmail}`);
+    }
+  };
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === 'sending') return;
+
+    const form = event.currentTarget;
+    const data = new FormData(form);
+
+    if (formEndpoint) {
+      setStatus('sending');
+
+      try {
+        const response = await fetch(formEndpoint, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+        });
+
+        if (!response.ok) throw new Error('Form submission failed');
+
+        form.reset();
+        setStatus('sent');
+      } catch (error) {
+        console.error(error);
+        setStatus('error');
+      }
+
       return;
     }
 
-    const subject = encodeURIComponent(`Portfolio inquiry from ${values.name}`);
+    const name = String(data.get('from_name') ?? '');
+    const email = String(data.get('reply_to') ?? '');
+    const message = String(data.get('message') ?? '');
+    const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
     const body = encodeURIComponent(
-      `Name: ${values.name}\nEmail: ${values.email}\n\n${values.message}`,
+      `Name: ${name}\nEmail: ${email}\n\n${message}`,
     );
 
     window.location.assign(
       `mailto:${contactEmail}?subject=${subject}&body=${body}`,
     );
+    setStatus('sent');
   };
 
   return (
-    <motion.section
+    <section
       id='contact'
-      initial='hidden'
-      whileInView='visible'
-      viewport={{ once: true, amount: 0.8 }}
-      variants={fadeUp}
-      className='mt-30 scroll-mt-10'
+      aria-labelledby='contact-title'
+      className='w-full border-t border-[#ffffff10] py-12'
     >
-      <SectionHeader
-        subtitle='Contact'
-        title="Let's Make Something Awesome Together!"
-      />
-
-      <motion.p
-        variants={fadeUp}
-        className='mt-6 max-w-3xl text-neutral-300'
-      >
-        Have a project in mind, a question, or just want to say hi? Fill out the
-        form and I'll get back to you as soon as I can.
-      </motion.p>
-
-      {status === 'unconfigured' ? (
-        <div
-          role='alert'
-          className='mt-10 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-8 text-center'
+      <div className='mx-auto max-w-5xl'>
+        <p className='shiny-sec mb-2 text-lg'>Let&apos;s talk</p>
+        <h2
+          id='contact-title'
+          className='mb-8 text-4xl font-medium text-[var(--white)] md:text-5xl'
         >
-          <p className='text-lg font-semibold text-amber-300'>
-            Email delivery hasn't been configured yet
-          </p>
+          Contact
+        </h2>
 
-          <p className='mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground'>
-            The form is ready, but I haven't added a destination email yet.
-            LinkedIn is the fastest way to reach me right now.
-          </p>
-
-          <Button
-            variant='outline'
-            className='mt-5'
-            onClick={() => setStatus('idle')}
-          >
-            Write another message
-          </Button>
-        </div>
-      ) : (
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className='mx-auto mt-10 w-full'
-        noValidate
-      >
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-          <div className='space-y-1.5'>
-            <Input
-              placeholder='Name'
-              aria-label='Your name'
-              autoComplete='name'
-              aria-invalid={!!errors.name}
-              className='h-12 border-border bg-card'
-              {...form.register('name', {
-                required: 'Please enter your name',
-                minLength: {
-                  value: 2,
-                  message: 'Name must be at least 2 characters',
-                },
-              })}
-            />
-            {errors.name && (
-              <p className='text-sm text-destructive' role='alert'>
-                {errors.name.message}
-              </p>
-            )}
-          </div>
-
-          <div className='space-y-1.5'>
-            <Input
-              type='email'
-              placeholder='you@example.com'
-              aria-label='Your email'
-              autoComplete='email'
-              aria-invalid={!!errors.email}
-              className='h-12 border-border bg-card'
-              {...form.register('email', {
-                required: 'Please enter your email',
-                pattern: {
-                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: 'Please enter a valid email address',
-                },
-              })}
-            />
-            {errors.email && (
-              <p className='text-sm text-destructive' role='alert'>
-                {errors.email.message}
-              </p>
-            )}
-          </div>
-
-        </div>
-
-        <div className='mt-4 space-y-1.5'>
-          <Textarea
-            placeholder='Write your message...'
-            aria-label='Message'
-            autoComplete='off'
-            aria-invalid={!!errors.message}
-            className='min-h-52 resize-none border-border bg-card'
-            {...form.register('message', {
-              required: 'Please write a message',
-              minLength: {
-                value: 10,
-                message: 'Message should be at least 10 characters',
-              },
-            })}
-          />
-          {errors.message && (
-            <p className='text-sm text-destructive' role='alert'>
-              {errors.message.message}
+        <div className='grid grid-cols-1 gap-10 md:grid-cols-2'>
+          <div className='text-[var(--white-icon)]'>
+            <p className='max-w-sm'>
+              Have a question, a project in mind, or a role you think I&apos;d
+              be a good fit for? My inbox is always open.
             </p>
+
+            <div className='mt-8 space-y-4 text-sm'>
+              <div className='flex items-start gap-3'>
+                <Mail
+                  className='mt-0.5 size-4 shrink-0 text-[var(--sec)]'
+                  aria-hidden
+                />
+                <div className='min-w-0'>
+                  <p className='text-xs tracking-[0.16em] uppercase'>Email</p>
+                  <div className='mt-1 flex flex-wrap items-center gap-2'>
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className='text-[var(--white)] underline-offset-4 hover:underline'
+                    >
+                      {contactEmail}
+                    </a>
+                    <button
+                      type='button'
+                      onClick={copyEmail}
+                      className='inline-flex items-center gap-1 rounded-full border border-[var(--white-icon-tr)] px-2 py-1 text-[11px] transition hover:bg-[var(--white-icon-tr)] hover:text-white'
+                    >
+                      {copied ? (
+                        <Check
+                          className='size-3'
+                          aria-hidden
+                        />
+                      ) : (
+                        <Copy
+                          className='size-3'
+                          aria-hidden
+                        />
+                      )}
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className='flex items-start gap-3'>
+                <MapPin
+                  className='mt-0.5 size-4 shrink-0 text-[var(--sec)]'
+                  aria-hidden
+                />
+                <div>
+                  <p className='text-xs tracking-[0.16em] uppercase'>
+                    Location
+                  </p>
+                  <p className='mt-1 text-[var(--white)]'>{contactLocation}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className='mt-8 flex items-center gap-2 text-sm'>
+              <span className='size-2 rounded-full bg-emerald-400' />
+              Available for frontend roles and freelance work
+            </div>
+
+            <p className='mt-3 text-xs'>I usually reply within 1–2 days.</p>
+          </div>
+
+          {status === 'sent' ? (
+            <div
+              role='status'
+              aria-live='polite'
+              className='flex flex-col items-start justify-center rounded-2xl border border-[var(--white-icon-tr)] bg-[#141414]/70 p-6'
+            >
+              <CheckCircle2
+                className='size-8 text-emerald-400'
+                aria-hidden
+              />
+              <h3 className='mt-4 text-xl font-medium text-[var(--white)]'>
+                {formEndpoint ? 'Message sent' : 'Message ready'}
+              </h3>
+              <p className='mt-2 text-sm leading-6 text-[var(--white-icon)]'>
+                {formEndpoint
+                  ? 'Thanks for reaching out. I’ll get back to you as soon as I can.'
+                  : 'Your email app should open with the message ready to send. If it doesn’t, email me directly.'}
+              </p>
+              <button
+                type='button'
+                onClick={() => setStatus('idle')}
+                className='mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--white-icon-tr)] px-4 py-2 text-sm text-[var(--white)] transition hover:bg-[var(--white-icon-tr)]'
+              >
+                <Send
+                  className='size-4'
+                  aria-hidden
+                />
+                Send another message
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={onSubmit}
+              className='flex flex-col gap-4 rounded-2xl border border-[var(--white-icon-tr)] bg-[#141414]/70 p-5 md:p-6'
+            >
+              <input
+                type='hidden'
+                name='_subject'
+                value='New portfolio inquiry'
+              />
+              <input
+                type='text'
+                name='_gotcha'
+                tabIndex={-1}
+                autoComplete='off'
+                aria-hidden
+                className='hidden'
+              />
+
+              <div className='flex flex-col gap-1.5'>
+                <label
+                  htmlFor='contact-name'
+                  className='sr-only'
+                >
+                  Name
+                </label>
+                <input
+                  id='contact-name'
+                  type='text'
+                  name='from_name'
+                  placeholder='Name'
+                  required
+                  autoComplete='name'
+                  className={fieldClass}
+                />
+              </div>
+
+              <div className='flex flex-col gap-1.5'>
+                <label
+                  htmlFor='contact-email'
+                  className='sr-only'
+                >
+                  Email
+                </label>
+                <input
+                  id='contact-email'
+                  type='email'
+                  name='reply_to'
+                  placeholder='Email'
+                  required
+                  autoComplete='email'
+                  className={fieldClass}
+                />
+              </div>
+
+              <div className='flex flex-col gap-1.5'>
+                <label
+                  htmlFor='contact-message'
+                  className='sr-only'
+                >
+                  Message
+                </label>
+                <textarea
+                  id='contact-message'
+                  name='message'
+                  placeholder='Tell me a little about what you have in mind'
+                  rows={6}
+                  required
+                  className={`${fieldClass} resize-none`}
+                />
+              </div>
+
+              {status === 'error' && (
+                <p
+                  role='alert'
+                  className='text-sm text-red-400'
+                >
+                  Something went wrong. Please email me at{' '}
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className='underline'
+                  >
+                    {contactEmail}
+                  </a>
+                  .
+                </p>
+              )}
+
+              <button
+                type='submit'
+                disabled={status === 'sending'}
+                className='mt-1 inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--white-icon-tr)] bg-[var(--white-icon-tr)] px-4 py-3 text-sm text-[var(--white)] transition hover:bg-[var(--sec)] hover:text-[#101010] disabled:cursor-not-allowed disabled:opacity-60'
+              >
+                <Send
+                  className='size-4'
+                  aria-hidden
+                />
+                {status === 'sending' ? 'Sending…' : 'Send message'}
+              </button>
+
+              <p className='text-center text-[11px] leading-5'>
+                {formEndpoint
+                  ? 'Your message goes straight to my inbox.'
+                  : 'This opens your email app with the message ready to send.'}
+              </p>
+            </form>
           )}
         </div>
-
-        <Button
-          type='submit'
-          size='lg'
-          className='mt-6'
-        >
-          Send Message
-          <Send data-icon='inline-end' />
-        </Button>
-      </form>
-      )}
-
-      <div className='mt-10 flex flex-col items-center gap-2 text-sm text-muted-foreground'>
-        <p className='flex items-center gap-1.5'>
-          <Mail className='size-4 text-primary' />
-          <span>Prefer email?</span>
-          <a
-            href='mailto:matibagyohannnicholo@gmail.com'
-            className='font-medium text-foreground underline-offset-4 hover:text-primary hover:underline'
-          >
-            matibagyohannnicholo@gmail.com
-          </a>
-        </p>
-
-        <div className='mt-2 flex gap-3'>
-          {socialLinks.map((social, i) => {
-            const Icon = social.icon;
-
-            return (
-              <a
-                key={i}
-                href={social.link}
-                target='_blank'
-                rel='noopener noreferrer'
-                aria-label={social.label}
-                className='rounded-full border border-border p-2 text-muted-foreground transition duration-200 hover:border-primary hover:text-primary'
-              >
-                <Icon className='size-4' />
-              </a>
-            );
-          })}
-        </div>
       </div>
-    </motion.section>
+    </section>
   );
 };
